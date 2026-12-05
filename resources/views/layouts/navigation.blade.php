@@ -1,11 +1,21 @@
 @php
-    $links = [
-        ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'match' => ['dashboard']],
-        ['route' => 'my-skills.index', 'label' => 'My Skills', 'icon' => 'sparkles', 'match' => ['my-skills.*']],
-        ['route' => 'find-partners.index', 'label' => 'Find Partners', 'icon' => 'search', 'match' => ['find-partners.*', 'students.*']],
-        ['route' => 'requests.index', 'label' => 'Requests', 'icon' => 'inbox', 'match' => ['requests.*']],
-        ['route' => 'sessions.index', 'label' => 'Sessions', 'icon' => 'calendar', 'match' => ['sessions.*', 'ratings.*']],
-    ];
+    if (Auth::user()->isAdmin()) {
+        // Admin menu
+        $links = [
+            ['route' => 'admin.dashboard', 'label' => 'Overview', 'icon' => 'shield-check', 'match' => ['admin.dashboard']],
+            ['route' => 'admin.users.index', 'label' => 'Students', 'icon' => 'users', 'match' => ['admin.users.*']],
+            ['route' => 'admin.skills.index', 'label' => 'Skills', 'icon' => 'sparkles', 'match' => ['admin.skills.*', 'admin.categories.*']],
+        ];
+    } else {
+        // Student menu
+        $links = [
+            ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'match' => ['dashboard']],
+            ['route' => 'my-skills.index', 'label' => 'My Skills', 'icon' => 'sparkles', 'match' => ['my-skills.*']],
+            ['route' => 'find-partners.index', 'label' => 'Find Partners', 'icon' => 'search', 'match' => ['find-partners.*', 'students.*']],
+            ['route' => 'requests.index', 'label' => 'Requests', 'icon' => 'inbox', 'match' => ['requests.*']],
+            ['route' => 'sessions.index', 'label' => 'Sessions', 'icon' => 'calendar', 'match' => ['sessions.*', 'ratings.*']],
+        ];
+    }
 @endphp
 
 <nav x-data="{ open: false }" class="sticky top-0 z-40 border-b-2 border-gold-400 bg-white/90 backdrop-blur">

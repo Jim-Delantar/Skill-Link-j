@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\SkillController as AdminSkillController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\LearningRequestController;
 use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\ProfileController;
@@ -13,15 +16,24 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Admins are sent to the admin panel, students see the normal dashboard.
 Route::get('/dashboard', function () {
+    if (auth()->user()->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+// Shared by admins and students.
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
+// STUDENT features only.
+Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/my-skills', [UserSkillController::class, 'index'])->name('my-skills.index');
     Route::post('/my-skills', [UserSkillController::class, 'store'])->name('my-skills.store');
     Route::delete('/my-skills/{userSkill}', [UserSkillController::class, 'destroy'])->name('my-skills.destroy');
@@ -43,6 +55,20 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/sessions/{skillSession}/rate', [RatingController::class, 'create'])->name('ratings.create');
     Route::post('/sessions/{skillSession}/rate', [RatingController::class, 'store'])->name('ratings.store');
+});
+
+// ADMIN features only.
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/students', [AdminUserController::class, 'index'])->name('users.index');
+    Route::delete('/students/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('/skills', [AdminSkillController::class, 'index'])->name('skills.index');
+    Route::post('/categories', [AdminSkillController::class, 'storeCategory'])->name('categories.store');
+    Route::delete('/categories/{category}', [AdminSkillController::class, 'destroyCategory'])->name('categories.destroy');
+    Route::post('/skills', [AdminSkillController::class, 'storeSkill'])->name('skills.store');
+    Route::delete('/skills/{skill}', [AdminSkillController::class, 'destroySkill'])->name('skills.destroy');
 });
 
 require __DIR__.'/auth.php';
