@@ -24,10 +24,10 @@
         ->get();
 
     $stats = [
-        ['label' => 'Pending requests', 'value' => $pendingCount, 'icon' => 'inbox', 'tone' => 'bg-amber-50 text-amber-600', 'href' => route('requests.index'), 'link' => 'Review requests'],
-        ['label' => 'Upcoming sessions', 'value' => $upcomingCount, 'icon' => 'calendar', 'tone' => 'bg-sky-50 text-sky-600', 'href' => route('sessions.index'), 'link' => 'View sessions'],
-        ['label' => 'Completed sessions', 'value' => $completedCount, 'icon' => 'check', 'tone' => 'bg-emerald-50 text-emerald-600', 'href' => route('sessions.index'), 'link' => 'See history'],
-        ['label' => 'Skills: teach / learn', 'value' => $teachCount . ' / ' . $learnCount, 'icon' => 'sparkles', 'tone' => 'bg-gold-50 text-gold-600', 'href' => route('my-skills.index'), 'link' => 'Manage skills'],
+        ['label' => 'Pending requests', 'value' => $pendingCount, 'icon' => 'inbox', 'tone' => 'bg-amber-100 text-amber-700', 'edge' => 'border-t-amber-400', 'href' => route('requests.index'), 'link' => 'Review requests'],
+        ['label' => 'Upcoming sessions', 'value' => $upcomingCount, 'icon' => 'calendar', 'tone' => 'bg-sky-100 text-sky-700', 'edge' => 'border-t-sky-400', 'href' => route('sessions.index'), 'link' => 'View sessions'],
+        ['label' => 'Completed sessions', 'value' => $completedCount, 'icon' => 'check', 'tone' => 'bg-emerald-100 text-emerald-700', 'edge' => 'border-t-emerald-400', 'href' => route('sessions.index'), 'link' => 'See history'],
+        ['label' => 'Skills: teach / learn', 'value' => $teachCount . ' / ' . $learnCount, 'icon' => 'sparkles', 'tone' => 'bg-gold-100 text-gold-700', 'edge' => 'border-t-gold-400', 'href' => route('my-skills.index'), 'link' => 'Manage skills'],
     ];
 
     $actions = [
@@ -43,12 +43,23 @@
         <p class="mt-1 text-sm text-slate-500">{{ now()->format('l, F j, Y') }}</p>
     </x-slot>
 
-    <div class="space-y-8">
+    <div class="space-y-6">
 
         {{-- Welcome banner --}}
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-maroon-600 via-maroon-700 to-maroon-900 p-8 text-white shadow-sm sm:p-10">
-            <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10"></div>
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-maroon-600 via-maroon-700 to-maroon-900 p-7 text-white shadow-md sm:p-8">
+            <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold-400/20"></div>
             <div class="pointer-events-none absolute -bottom-20 right-24 h-48 w-48 rounded-full bg-white/10"></div>
+
+            <div class="relative mt-6 grid grid-cols-2 gap-3 lg:absolute lg:right-10 lg:top-1/2 lg:mt-0 lg:w-80 lg:-translate-y-1/2">
+                <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur">
+                    <p class="text-3xl font-bold">{{ $pendingCount }}</p>
+                    <p class="mt-1 text-xs text-maroon-100">Pending requests</p>
+                </div>
+                <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur">
+                    <p class="text-3xl font-bold">{{ $upcomingCount }}</p>
+                    <p class="mt-1 text-xs text-maroon-100">Upcoming sessions</p>
+                </div>
+            </div>
 
             <div class="relative max-w-xl">
                 <p class="text-sm font-medium text-maroon-100">Welcome back</p>
@@ -75,14 +86,14 @@
         {{-- Stats --}}
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($stats as $stat)
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl border border-maroon-100 border-t-4 {{ $stat['edge'] }} bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-medium text-slate-500">{{ $stat['label'] }}</p>
                         <span class="flex h-9 w-9 items-center justify-center rounded-xl {{ $stat['tone'] }}">
                             <x-icon :name="$stat['icon']" class="h-5 w-5" />
                         </span>
                     </div>
-                    <p class="mt-3 text-3xl font-bold text-slate-900">{{ $stat['value'] }}</p>
+                    <p class="mt-2 text-3xl font-bold text-maroon-900">{{ $stat['value'] }}</p>
                     <a href="{{ $stat['href'] }}" class="mt-1 inline-block text-sm font-medium text-maroon-600 hover:underline">
                         {{ $stat['link'] }}
                     </a>
@@ -136,8 +147,8 @@
                     @foreach ($actions as $action)
                         <li>
                             <a href="{{ $action['href'] }}"
-                                class="group flex items-center gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-maroon-200 hover:bg-maroon-50/50">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-maroon-50 text-maroon-600">
+                                class="group flex items-center gap-4 rounded-xl border border-maroon-100 bg-maroon-50/40 p-4 transition hover:border-maroon-300 hover:bg-maroon-50">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-maroon-600 shadow-sm">
                                     <x-icon :name="$action['icon']" class="h-5 w-5" />
                                 </span>
                                 <span class="min-w-0 flex-1">

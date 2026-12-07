@@ -14,22 +14,24 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+    <body class="min-h-screen bg-gradient-to-br from-maroon-100 via-maroon-50 to-gold-100 bg-fixed font-sans text-slate-800 antialiased">
         @include('layouts.navigation')
 
         @isset($header)
-            <header class="border-b border-slate-200 bg-white">
-                <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-                    {{ $header }}
+            <header class="border-b border-maroon-200/60 bg-white/40 backdrop-blur">
+                <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+                    <div class="border-l-4 border-gold-400 pl-4">
+                        {{ $header }}
+                    </div>
                 </div>
             </header>
         @endisset
 
-        <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
             {{ $slot }}
         </main>
 
-        <footer class="mx-auto max-w-6xl px-4 pb-8 text-center text-xs text-slate-400 sm:px-6 lg:px-8">
+        <footer class="mx-auto max-w-7xl px-4 pb-8 text-center text-xs text-maroon-700/70 sm:px-6 lg:px-8">
             SkillLink &middot; Every student has something to teach and something to learn.
         </footer>
     </body>
