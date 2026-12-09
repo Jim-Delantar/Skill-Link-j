@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LearningRequest;
 use App\Models\User;
+use App\Notifications\SkillLinkNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -69,12 +70,19 @@ class LearningRequestController extends Controller
                 ->withInput();
         }
 
-        $me->sentRequests()->create([
+        $newRequest = $me->sentRequests()->create([
             'teacher_id' => $user->id,
             'skill_id' => $data['skill_id'],
             'message' => $data['message'] ?? null,
             'status' => 'pending',
         ]);
+
+        $user->notify(new SkillLinkNotification(
+            'New learning request',
+            "{$me->name} wants to learn {$newRequest->skill->name} from you.",
+            route('requests.index'),
+            'inbox',
+        ));
 
         return back()->with('status', 'Request sent to ' . $user->name . '.');
     }
@@ -93,6 +101,13 @@ class LearningRequestController extends Controller
         }
 
         $learningRequest->update(['status' => $data['status']]);
+
+        $learningRequest->learner->notify(new SkillLinkNotification(
+            $data['status'] === 'accepted' ? 'Request accepted' : 'Request declined',
+            $request->user()->name . ' ' . $data['status'] . ' your request to learn ' . $learningRequest->skill->name . '.',
+            route('requests.index'),
+            $data['status'] === 'accepted' ? 'check' : 'x',
+        ));
 
         return back()->with('status', 'Request ' . $data['status'] . '.');
     }

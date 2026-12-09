@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -68,6 +69,36 @@ class User extends Authenticatable
     public function receivedRequests(): HasMany
     {
         return $this->hasMany(LearningRequest::class, 'teacher_id');
+    }
+
+    // Group study sessions this user runs as the mentor.
+    public function hostedGroupSessions(): HasMany
+    {
+        return $this->hasMany(GroupSession::class, 'host_id');
+    }
+
+    // Group study sessions this user joined as a participant.
+    public function joinedGroupSessions(): BelongsToMany
+    {
+        return $this->belongsToMany(GroupSession::class, 'group_session_participants')->withTimestamps();
+    }
+
+    // Proof of expertise this user submitted (certificates, portfolio, etc.).
+    public function credentials(): HasMany
+    {
+        return $this->hasMany(MentorCredential::class);
+    }
+
+    // Skill ids this user is verified to teach (has an approved credential for).
+    public function verifiedSkillIds()
+    {
+        return $this->credentials()->where('status', 'approved')->pluck('skill_id')->unique()->values();
+    }
+
+    // True if the admin approved at least one credential for this user.
+    public function isVerifiedMentor(): bool
+    {
+        return $this->credentials()->where('status', 'approved')->exists();
     }
 
     public function ratingsReceived(): HasMany

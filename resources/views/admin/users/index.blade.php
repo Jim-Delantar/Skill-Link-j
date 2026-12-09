@@ -52,7 +52,10 @@
                                         <div class="flex items-center gap-3">
                                             <x-avatar :user="$student" size="sm" />
                                             <div class="min-w-0">
-                                                <p class="font-medium text-slate-900">{{ $student->name }}</p>
+                                                <a href="{{ route('admin.users.show', $student) }}" class="inline-flex items-center gap-1.5 font-medium text-slate-900 hover:text-maroon-600 hover:underline">
+                                                    {{ $student->name }}
+                                                    <x-verified-badge :user="$student" :label="false" />
+                                                </a>
                                                 <p class="text-xs text-slate-500">{{ $student->email }}</p>
                                             </div>
                                         </div>
@@ -65,8 +68,9 @@
                                     </td>
                                     <td class="whitespace-nowrap py-3 pr-4 text-slate-600">{{ $student->ratings_received_count }}</td>
                                     <td class="whitespace-nowrap py-3 pr-4 text-slate-600">{{ $student->created_at->format('M j, Y') }}</td>
-                                    <td class="py-3 text-right">
-                                        <form method="POST" action="{{ route('admin.users.destroy', $student) }}"
+                                    <td class="whitespace-nowrap py-3 text-right">
+                                        <a href="{{ route('admin.users.show', $student) }}" class="rounded-lg px-2.5 py-1.5 text-sm font-medium text-maroon-600 transition hover:bg-maroon-50">View</a>
+                                        <form method="POST" action="{{ route('admin.users.destroy', $student) }}" class="inline"
                                             onsubmit="return confirm('Remove this student? Their skills, requests, sessions and ratings will be deleted too.')">
                                             @csrf
                                             @method('DELETE')

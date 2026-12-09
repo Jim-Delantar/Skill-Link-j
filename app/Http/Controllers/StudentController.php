@@ -38,6 +38,13 @@ class StudentController extends Controller
 
         $canRequest = $me->role === 'student' && $me->id !== $user->id;
 
+        // Proof the admin approved, shown so learners can trust this mentor.
+        $approvedCredentials = $user->credentials()
+            ->where('status', 'approved')
+            ->with('skill')
+            ->latest('reviewed_at')
+            ->get();
+
         $reviews = $user->ratingsReceived()
             ->with('rater')
             ->latest()
@@ -52,6 +59,7 @@ class StudentController extends Controller
             'pendingSkillIds' => $pendingSkillIds,
             'canRequest' => $canRequest,
             'reviews' => $reviews,
+            'approvedCredentials' => $approvedCredentials,
         ]);
     }
 }

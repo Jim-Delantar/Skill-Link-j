@@ -22,7 +22,7 @@ class PartnerController extends Controller
             ->where('role', 'student')
             ->where('id', '!=', $me->id)
             ->with('userSkills.skill')
-            ->withCount('ratingsReceived')
+            ->withCount(['ratingsReceived', 'credentials as approved_credentials_count' => fn ($q) => $q->where('status', 'approved')])
             ->withAvg('ratingsReceived', 'rating')
             ->get();
 
@@ -83,7 +83,8 @@ class PartnerController extends Controller
                     $query->where('type', 'teach')
                         ->whereHas('skill', function ($skillQuery) use ($search, $categoryId) {
                             if ($search !== '') {
-                                $skillQuery->where('name', 'ilike', '%' . $search . '%');
+                                // LOWER() + LIKE works on both SQLite and PostgreSQL (ilike is PostgreSQL only).
+                                $skillQuery->whereRaw('LOWER(name) LIKE ?', ['%' . mb_strtolower($search) . '%']);
                             }
                             if ($categoryId > 0) {
                                 $skillQuery->where('category_id', $categoryId);
@@ -93,7 +94,7 @@ class PartnerController extends Controller
                 ->with(['userSkills' => function ($query) {
                     $query->where('type', 'teach')->with('skill');
                 }])
-                ->withCount('ratingsReceived')
+                ->withCount(['ratingsReceived', 'credentials as approved_credentials_count' => fn ($q) => $q->where('status', 'approved')])
                 ->withAvg('ratingsReceived', 'rating')
                 ->get();
         }

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GroupSession;
 use App\Models\LearningRequest;
 use App\Models\SkillSession;
+use App\Notifications\SkillLinkNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,11 +29,29 @@ class SkillSessionController extends Controller
             ->orderBy('scheduled_at')
             ->get();
 
+        // Group sessions I lead as mentor or joined as a participant.
+        $groupSessions = GroupSession::query()
+            ->where(function ($query) use ($me) {
+                $query->where('host_id', $me->id)
+                    ->orWhereHas('participants', fn ($p) => $p->whereKey($me->id));
+            })
+            ->with(['skill.category', 'host', 'ratings'])
+            ->withCount('participants')
+            ->orderBy('scheduled_at')
+            ->get();
+
+        // Group sessions where the mentor marked me present (only those can be rated).
+        $attendedIds = $me->joinedGroupSessions()->wherePivot('attended', true)->pluck('group_sessions.id');
+
         return view('sessions.index', [
             'me' => $me,
+            'attendedIds' => $attendedIds,
             'upcoming' => $sessions->where('status', 'scheduled')->values(),
             'completed' => $sessions->where('status', 'completed')->sortByDesc('scheduled_at')->values(),
             'cancelled' => $sessions->where('status', 'cancelled')->sortByDesc('scheduled_at')->values(),
+            'groupUpcoming' => $groupSessions->where('status', 'scheduled')->values(),
+            'groupCompleted' => $groupSessions->where('status', 'completed')->sortByDesc('scheduled_at')->values(),
+            'groupCancelled' => $groupSessions->where('status', 'cancelled')->sortByDesc('scheduled_at')->values(),
         ]);
     }
 
@@ -79,6 +99,16 @@ class SkillSessionController extends Controller
                 'status' => 'scheduled',
             ]
         );
+
+        // Tell the other person the session is on the calendar.
+        $me = $request->user();
+        $other = $me->id === $learningRequest->teacher_id ? $learningRequest->learner : $learningRequest->teacher;
+        $other->notify(new SkillLinkNotification(
+            'Session scheduled',
+            "{$me->name} scheduled \"{$data['topic']}\" for " . \Illuminate\Support\Carbon::parse($data['scheduled_at'])->format('M j, g:i A') . '.',
+            route('sessions.index'),
+            'calendar',
+        ));
 
         return redirect()->route('sessions.index')->with('status', 'Session scheduled.');
     }

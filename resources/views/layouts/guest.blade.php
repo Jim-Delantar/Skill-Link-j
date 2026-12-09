@@ -29,7 +29,7 @@
                         Every student has something to teach and something to learn.
                     </h2>
                     <p class="mt-4 max-w-md text-lg text-maroon-100">
-                        Share what you know, learn what you want, and connect with classmates in your school community.
+                        Join a study group in your field, learn with classmates at your level, and share what you know.
                     </p>
 
                     <ul class="mt-8 space-y-3 text-maroon-100">
@@ -37,10 +37,10 @@
                             <x-icon name="check" class="h-5 w-5 text-gold-300" /> List what you can teach and want to learn
                         </li>
                         <li class="flex items-center gap-3">
-                            <x-icon name="check" class="h-5 w-5 text-gold-300" /> Get matched with the right partner
+                            <x-icon name="check" class="h-5 w-5 text-gold-300" /> Join study groups sorted by expertise level
                         </li>
                         <li class="flex items-center gap-3">
-                            <x-icon name="check" class="h-5 w-5 text-gold-300" /> Schedule sessions and leave feedback
+                            <x-icon name="check" class="h-5 w-5 text-gold-300" /> Attend mentor-led group sessions and rate them
                         </li>
                     </ul>
                 </div>
@@ -48,7 +48,7 @@
                 <p class="relative text-sm text-maroon-200">Share skills. Learn together.</p>
             </div>
 
-            <div class="flex items-center justify-center bg-slate-50 px-6 py-12">
+            <div class="flex items-center justify-center bg-gradient-to-br from-maroon-100 via-maroon-50 to-gold-100 px-6 py-12">
                 <div class="w-full max-w-md">
                     <div class="mb-8 flex justify-center lg:hidden">
                         <a href="/">
@@ -56,7 +56,7 @@
                         </a>
                     </div>
 
-                    <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+                    <div class="rounded-2xl border-t-4 border-gold-400 bg-white p-8 shadow-xl ring-1 ring-maroon-100">
                         {{ $slot }}
                     </div>
                 </div>

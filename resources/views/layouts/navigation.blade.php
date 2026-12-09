@@ -5,12 +5,17 @@
             ['route' => 'admin.dashboard', 'label' => 'Overview', 'icon' => 'shield-check', 'match' => ['admin.dashboard']],
             ['route' => 'admin.users.index', 'label' => 'Students', 'icon' => 'users', 'match' => ['admin.users.*']],
             ['route' => 'admin.skills.index', 'label' => 'Skills', 'icon' => 'sparkles', 'match' => ['admin.skills.*', 'admin.categories.*']],
+            ['route' => 'admin.group-sessions.index', 'label' => 'Sessions', 'icon' => 'calendar', 'match' => ['admin.group-sessions.*']],
+            ['route' => 'admin.credentials.index', 'label' => 'Credentials', 'icon' => 'badge-check', 'match' => ['admin.credentials.*']],
+            ['route' => 'admin.ratings.index', 'label' => 'Ratings', 'icon' => 'star', 'match' => ['admin.ratings.*']],
+            ['route' => 'admin.reports.index', 'label' => 'Reports', 'icon' => 'flag', 'match' => ['admin.reports.*']],
         ];
     } else {
         // Student menu
         $links = [
-            ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'match' => ['dashboard']],
+            ['route' => 'dashboard', 'label' => 'Home', 'icon' => 'home', 'match' => ['dashboard']],
             ['route' => 'my-skills.index', 'label' => 'My Skills', 'icon' => 'sparkles', 'match' => ['my-skills.*']],
+            ['route' => 'groups.index', 'label' => 'Study Groups', 'icon' => 'users', 'match' => ['groups.*', 'group-sessions.*']],
             ['route' => 'find-partners.index', 'label' => 'Find Partners', 'icon' => 'search', 'match' => ['find-partners.*', 'students.*']],
             ['route' => 'requests.index', 'label' => 'Requests', 'icon' => 'inbox', 'match' => ['requests.*']],
             ['route' => 'sessions.index', 'label' => 'Sessions', 'icon' => 'calendar', 'match' => ['sessions.*', 'ratings.*']],
@@ -41,12 +46,14 @@
                 </div>
             </div>
 
-            <div class="hidden md:flex md:items-center">
+            <div class="hidden md:flex md:items-center md:gap-3">
+                <x-notification-bell />
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pl-1 pr-3 text-sm font-medium text-white transition hover:bg-white/20">
                             <x-avatar :user="Auth::user()" size="sm" />
-                            <span>{{ Auth::user()->name }}</span>
+                            {{-- Admins have more menu items, so their name only shows on wide screens. --}}
+                            <span class="whitespace-nowrap {{ Auth::user()->isAdmin() ? 'hidden 2xl:inline' : '' }}">{{ Auth::user()->name }}</span>
                             <svg class="h-4 w-4 text-maroon-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
                             </svg>
@@ -57,6 +64,12 @@
                         <x-dropdown-link :href="route('profile.edit')">
                             Profile
                         </x-dropdown-link>
+
+                        @unless (Auth::user()->isAdmin())
+                            <x-dropdown-link :href="route('credentials.index')">
+                                My Credentials
+                            </x-dropdown-link>
+                        @endunless
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -69,7 +82,8 @@
                 </x-dropdown>
             </div>
 
-            <div class="flex items-center md:hidden">
+            <div class="flex items-center gap-2 md:hidden">
+                <x-notification-bell />
                 <button @click="open = ! open" class="rounded-lg p-2 text-maroon-100 hover:bg-white/10" aria-label="Toggle menu">
                     <x-icon name="menu" x-show="! open" class="h-6 w-6" />
                     <x-icon name="x" x-show="open" x-cloak class="h-6 w-6" />
@@ -104,6 +118,13 @@
                     class="block rounded-lg px-3 py-2 text-sm font-medium text-maroon-100 hover:bg-white/10">
                     Profile
                 </a>
+
+                @unless (Auth::user()->isAdmin())
+                    <a href="{{ route('credentials.index') }}"
+                        class="block rounded-lg px-3 py-2 text-sm font-medium text-maroon-100 hover:bg-white/10">
+                        My Credentials
+                    </a>
+                @endunless
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

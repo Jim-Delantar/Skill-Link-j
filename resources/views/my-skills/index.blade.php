@@ -1,10 +1,4 @@
 @php
-    $levelStyles = [
-        'beginner' => 'bg-sky-50 text-sky-700 ring-sky-600/20',
-        'intermediate' => 'bg-gold-50 text-gold-700 ring-gold-600/20',
-        'advanced' => 'bg-maroon-50 text-maroon-700 ring-maroon-600/20',
-    ];
-
     $lists = [
         [
             'title' => 'Skills I can teach',
@@ -23,8 +17,17 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">My Skills</h1>
-        <p class="mt-1 text-sm text-slate-500">Tell others what you can teach and what you want to learn.</p>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">My Skills</h1>
+                <p class="mt-1 text-sm text-slate-500">Tell others what you can teach and what you want to learn.</p>
+            </div>
+            <a href="{{ route('credentials.index') }}"
+                class="inline-flex items-center gap-2 rounded-xl bg-gold-400 px-4 py-2.5 text-sm font-bold text-maroon-900 shadow-sm transition hover:bg-gold-300">
+                <x-icon name="badge-check" class="h-4 w-4" />
+                Get verified as a mentor
+            </a>
+        </div>
     </x-slot>
 
     <div class="space-y-6">
@@ -132,9 +135,7 @@
                                         <div class="min-w-0">
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <p class="font-medium text-slate-900">{{ $item->skill->name }}</p>
-                                                <span class="rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset {{ $levelStyles[$item->level] }}">
-                                                    {{ ucfirst($item->level) }}
-                                                </span>
+                                                <x-level-badge :level="$item->level" />
                                             </div>
                                             <p class="mt-0.5 text-sm text-slate-500">{{ $item->skill->category->name }}</p>
                                             @if ($item->description)

@@ -19,4 +19,9 @@ class Skill extends Model
     {
         return $this->hasMany(UserSkill::class);
     }
+
+    public function groupSessions(): HasMany
+    {
+        return $this->hasMany(GroupSession::class);
+    }
 }

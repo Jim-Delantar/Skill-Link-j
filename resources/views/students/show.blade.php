@@ -15,7 +15,10 @@
                 <div class="flex items-center gap-4">
                     <x-avatar :user="$student" size="lg" />
                     <div>
-                        <h2 class="text-xl font-bold text-slate-900">{{ $student->name }}</h2>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-xl font-bold text-slate-900">{{ $student->name }}</h2>
+                            <x-verified-badge :user="$student" />
+                        </div>
                         <p class="text-sm text-slate-500">
                             {{ $student->course ?? 'No course listed' }}
                             @if ($student->year_level)
@@ -25,7 +28,14 @@
                     </div>
                 </div>
 
-                <x-rating-badge :count="(int) $student->ratings_received_count" :avg="$student->ratings_received_avg_rating" />
+                <div class="flex flex-col items-end gap-2">
+                    <x-rating-badge :count="(int) $student->ratings_received_count" :avg="$student->ratings_received_avg_rating" />
+                    @if (auth()->id() !== $student->id)
+                        <a href="{{ route('reports.create', ['user' => $student->id]) }}" class="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-rose-600">
+                            <x-icon name="flag" class="h-3.5 w-3.5" /> Report
+                        </a>
+                    @endif
+                </div>
             </div>
 
             @if ($student->bio)
@@ -46,9 +56,7 @@
                                 <li class="py-3 first:pt-0 last:pb-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <p class="font-medium text-slate-900">{{ $item->skill->name }}</p>
-                                        <span class="rounded-full bg-maroon-50 px-2 py-0.5 text-xs font-medium text-maroon-700 ring-1 ring-inset ring-maroon-600/20">
-                                            {{ ucfirst($item->level) }}
-                                        </span>
+                                        <x-level-badge :level="$item->level" />
                                         @if ($pendingSkillIds->contains($item->skill_id))
                                             <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">
                                                 Request pending
@@ -74,9 +82,7 @@
                                 <li class="py-3 first:pt-0 last:pb-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <p class="font-medium text-slate-900">{{ $item->skill->name }}</p>
-                                        <span class="rounded-full bg-gold-50 px-2 py-0.5 text-xs font-medium text-gold-700 ring-1 ring-inset ring-gold-600/20">
-                                            {{ ucfirst($item->level) }}
-                                        </span>
+                                        <x-level-badge :level="$item->level" />
                                     </div>
                                     <p class="mt-0.5 text-sm text-slate-500">{{ $item->skill->category->name }}</p>
                                 </li>
@@ -84,6 +90,35 @@
                         </ul>
                     @endif
                 </x-panel>
+
+                @if ($approvedCredentials->isNotEmpty())
+                    <x-panel title="Verified proof of skill" subtitle="Checked and approved by a SkillLink admin.">
+                        <ul class="space-y-3">
+                            @foreach ($approvedCredentials as $credential)
+                                <li class="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                                        <x-icon name="badge-check" class="h-5 w-5" />
+                                    </span>
+                                    <div class="min-w-0">
+                                        <p class="font-medium text-slate-900">{{ $credential->title }}</p>
+                                        <p class="text-xs text-slate-500">{{ $credential->skill->name }} &middot; {{ $credential->typeLabel() }}</p>
+                                        @if ($credential->description)
+                                            <p class="mt-1 text-sm text-slate-600">{{ $credential->description }}</p>
+                                        @endif
+                                        <div class="mt-1 flex gap-3 text-sm">
+                                            @if ($credential->link)
+                                                <a href="{{ $credential->link }}" target="_blank" rel="noopener noreferrer" class="text-maroon-600 hover:underline">Open link</a>
+                                            @endif
+                                            @if ($credential->file_path)
+                                                <a href="{{ route('credentials.file', $credential) }}" target="_blank" class="text-maroon-600 hover:underline">View file</a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </x-panel>
+                @endif
 
                 @if ($reviews->isNotEmpty())
                     <x-panel title="Recent reviews">

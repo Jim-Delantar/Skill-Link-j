@@ -11,7 +11,10 @@
         <div class="flex min-w-0 items-center gap-3">
             <x-avatar :user="$student" size="md" />
             <div class="min-w-0">
-                <p class="truncate font-semibold text-slate-900">{{ $student->name }}</p>
+                <p class="flex items-center gap-1.5 font-semibold text-slate-900">
+                    <span class="truncate">{{ $student->name }}</span>
+                    <x-verified-badge :user="$student" :label="false" />
+                </p>
                 <p class="truncate text-sm text-slate-500">
                     {{ $student->course ?? 'No course listed' }}
                     @if ($student->year_level)
@@ -41,8 +44,9 @@
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $teachesLabel }}</p>
             <div class="mt-1.5 flex flex-wrap gap-2">
                 @foreach ($teaches as $item)
-                    <span class="rounded-lg bg-maroon-50 px-2.5 py-1 text-sm text-maroon-700">
-                        {{ $item->skill->name }} <span class="text-maroon-400">&middot; {{ ucfirst($item->level) }}</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-800">
+                        {{ $item->skill->name }}
+                        <x-level-badge :level="$item->level" />
                     </span>
                 @endforeach
             </div>
@@ -54,8 +58,9 @@
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $wantsLabel }}</p>
             <div class="mt-1.5 flex flex-wrap gap-2">
                 @foreach ($wants as $item)
-                    <span class="rounded-lg bg-gold-50 px-2.5 py-1 text-sm text-gold-700">
-                        {{ $item->skill->name }} <span class="text-gold-400">&middot; {{ ucfirst($item->level) }}</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-800">
+                        {{ $item->skill->name }}
+                        <x-level-badge :level="$item->level" />
                     </span>
                 @endforeach
             </div>

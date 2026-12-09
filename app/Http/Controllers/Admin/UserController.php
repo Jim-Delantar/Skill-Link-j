@@ -23,7 +23,8 @@ class UserController extends Controller
                         ->orWhere('course', 'like', "%{$search}%");
                 });
             })
-            ->withCount(['teachingSkills', 'learningSkills', 'ratingsReceived'])
+            ->withCount(['teachingSkills', 'learningSkills', 'ratingsReceived',
+                'credentials as approved_credentials_count' => fn ($query) => $query->where('status', 'approved')])
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -31,6 +32,23 @@ class UserController extends Controller
         return view('admin.users.index', [
             'students' => $students,
             'search' => $search,
+        ]);
+    }
+
+    // Everything about one student: skills, credentials, sessions, and ratings.
+    public function show(User $user): View
+    {
+        abort_if($user->isAdmin(), 404);
+
+        $user->loadCount('ratingsReceived')->loadAvg('ratingsReceived', 'rating');
+
+        return view('admin.users.show', [
+            'student' => $user,
+            'skills' => $user->userSkills()->with('skill.category')->get()->sortBy(fn ($s) => $s->skill->name)->values(),
+            'credentials' => $user->credentials()->with('skill')->latest()->get(),
+            'hosted' => $user->hostedGroupSessions()->with('skill')->withCount('participants')->latest('scheduled_at')->get(),
+            'joined' => $user->joinedGroupSessions()->with(['skill', 'host'])->latest('scheduled_at')->get(),
+            'ratings' => $user->ratingsReceived()->with('rater')->latest()->take(10)->get(),
         ]);
     }
 
@@ -42,6 +60,7 @@ class UserController extends Controller
         $name = $user->name;
         $user->delete();
 
-        return back()->with('status', "{$name} was removed.");
+        // Go to the list (not back), because the student's own page no longer exists.
+        return redirect()->route('admin.users.index')->with('status', "{$name} was removed.");
     }
 }
